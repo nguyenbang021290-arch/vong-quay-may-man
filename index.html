@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+        Vòng quay may mắn</title
+    ><style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background: #FCAF17;
+            color: #142b49;
+            font: 16px system-ui;
+            text-align: center;
+            min-height: 100vh;
+        }
+        main {
+            max-width: 550px;
+            margin: auto;
+            padding: 24px 18px;
+        }
+        h1 {
+            color: #142b49;
+            font-size: clamp(28px, 7vw, 44px);
+            margin: 12px 0;
+        }
+        p {
+            line-height: 1.5;
+        }
+        .wheel {
+            position: relative;
+            margin: 30px auto;
+            width: min(88vw, 440px);
+            aspect-ratio: 1;
+        }
+        .wheel canvas {
+            width: 100%;
+            height: 100%;
+            border: 7px solid #f5cf76;
+            border-radius: 50%;
+            box-shadow: 0 8px 40px #0006;
+            transition: transform 5s cubic-bezier(0.12, 0.7, 0.12, 1);
+        }
+        .pointer {
+            position: absolute;
+            top: -13px;
+            left: calc(50% - 19px);
+            width: 38px;
+            height: 49px;
+            background: #fff0a6;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 2;
+        }
+        .hub {
+            position: absolute;
+            inset: 42%;
+            border-radius: 50%;
+            background: #142b49;
+            border: 4px solid #ffe19a;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+        button {
+            border: 0;
+            border-radius: 30px;
+            padding: 15px 32px;
+            background: linear-gradient(#ffe8a0, #e5aa38);
+            color: #661022;
+            font-weight: 800;
+            font-size: 19px;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+        small {
+            display: block;
+            color: #142b49;
+            margin: 18px;
+        }
+        dialog {
+            border: 0;
+            border-radius: 22px;
+            padding: 30px;
+            max-width: 90vw;
+            color: #70182a;
+        }
+        dialog::backdrop {
+            background: #0009;
+        }
+        .confetti {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+            }
+        }
+        details {
+            margin-top: 25px;
+            color: #142b49;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 4px 0;
+        }
+        label {
+            display: block;
+            text-align: left;
+        }
+        footer {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(135deg, transparent 0 45px, #ffffff25 45px 47px, transparent 47px 90px); z-index: -1; }
+        #prize { overflow-wrap: anywhere; max-width: 32ch; }
+        </style>
+    <main>
+        <div style="font-size:13px;font-weight:700;letter-spacing:1px">DEMO THIẾT KẾ • KHÔNG LIÊN KẾT YODY</div>
+        <div>✦ CHƯƠNG TRÌNH QUÀ TẶNG ✦</div>
+        <h1>VÒNG QUAY MAY MẮN</h1>
+        <p>Thử vận may và khám phá phần thưởng dành cho bạn!</p>
+        <div class="wheel">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="800" height="800"></canvas>
+            <div class="hub">QUÀ</div>
+        </div>
+        <button id="spin">QUAY NGAY</button><small id="status"></small>
+        <details>
+            <summary>Thể lệ chương trình thử nghiệm</summary>
+            <p>
+                Mỗi trình duyệt có một lượt quay. Bản mô phỏng: mọi lượt quay đều cho kết quả Voucher 100K + 1 phần quà lưu niệm. Không có giá trị đổi quà.
+            </p>
+        </details>
+        <footer>Bản demo độc lập • Không phải chương trình chính thức của YODY • Không có giá trị đổi quà</footer>
+    </main>
+    <dialog id="result">
+        <h2 id="heading"></h2>
+        <p id="prize"></p>
+        <button id="close">ĐÓNG</button>
+    </dialog>
+    <script>
+        const prizes = [
+                "Vali",
+                "Áo thun",
+                "Voucher 50K",
+                "Túi xách",
+                "Quà bất ngờ",
+                "May mắn lần sau",
+                "Áo khoác",
+                "Voucher 100K + 1 phần quà lưu niệm",
+            ],
+            icons = ["🧳", "👕", "🎟️", "👜", "🎁", "🍀", "🧥", "🎫"];
+        const c = document.querySelector("canvas"),
+            x = c.getContext("2d"),
+            step = Math.PI / 4;
+        for (let i = 0; i < 8; i++) {
+            let a = -Math.PI / 2 - step / 2 + i * step;
+            x.beginPath();
+            x.moveTo(400, 400);
+            x.arc(400, 400, 400, a, a + step);
+            x.closePath();
+            x.fillStyle = i % 2 ? "#f5cf76" : "#142b49";
+            x.fill();
+            x.strokeStyle = "#fff0b0";
+            x.lineWidth = 3;
+            x.stroke();
+            x.save();
+            x.translate(400, 400);
+            x.rotate(i * step);
+            x.textAlign = "center";
+            x.font = "60px sans-serif";
+            x.fillText(icons[i], 0, -275);
+            x.font = "bold 29px system-ui";
+            x.fillStyle = i % 2 ? "#711529" : "#fff";
+            const words = prizes[i].split(" ");
+            const lines = [];
+            let line = "";
+            x.font = "bold 26px system-ui";
+            for (const word of words) {
+                const next = line ? line + " " + word : word;
+                if (line && x.measureText(next).width > 155) { lines.push(line); line = word; }
+                else line = next;
+            }
+            if (line) lines.push(line);
+            const spacing = Math.min(29, 100 / Math.max(1, lines.length));
+            lines.forEach((t,j) => x.fillText(t, 0, -232 + j * spacing, 145));
+            x.restore();
+        }
+        const b = document.querySelector("#spin"),
+            s = document.querySelector("#status"),
+            d = document.querySelector("#result");
+        let busy = false;
+        function read() {
+            try {
+                return localStorage.getItem("wheel-demo-v1");
+            } catch {
+                return null;
+            }
+        }
+        function refresh() {
+            let v = read();
+            b.disabled = busy || !!v;
+            s.textContent = v ? "Kết quả đã lưu: " + v : "Bạn có 1 lượt quay thử miễn phí";
+        }
+        refresh();
+        b.onclick = () => {
+            if (busy || read()) return;
+            busy = true;
+            //const n = crypto.getRandomValues(new Uint32Array(1))[0] % 8;
+			const n = 7;
+            try {
+                localStorage.setItem("wheel-demo-v1", prizes[n]);
+            } catch {
+                busy = false;
+                s.textContent = "Không thể lưu lượt quay. Hãy mở bằng trình duyệt hỗ trợ lưu trữ.";
+                return;
+            }
+            refresh();
+            c.style.transform = `rotate(${360 * 6 - n * 45}deg)`;
+            setTimeout(() => {
+                busy = false;
+                refresh();
+                document.querySelector("#heading").textContent = n === 5 ? "Cảm ơn bạn đã tham gia!" : "🎉 Chúc mừng!";
+                document.querySelector("#prize").textContent = prizes[n];
+                d.showModal();
+                if (n !== 5)
+                    for (let i = 0; i < 65; i++) {
+                        let e = document.createElement("span");
+                        e.className = "confetti";
+                        e.textContent = "✦";
+                        e.style.left = Math.random() * 100 + "vw";
+                        e.style.color = ["#ffd35a", "#fff", "#ff7690"][i % 3];
+                        e.style.animationDelay = Math.random() * 0.6 + "s";
+                        document.body.append(e);
+                        setTimeout(() => e.remove(), 3800);
+                    }
+            }, 5100);
+        };
+        document.querySelector("#close").onclick = () => d.close();
+    </script>
+</html>
