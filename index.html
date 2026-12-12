@@ -128,7 +128,7 @@
         <div class="wheel">
             <div class="pointer"></div>
             <canvas id="wheel" width="800" height="800"></canvas>
-            <div style="color:white" class="hub">QUÀ</div>
+            <div id="hubSpin" style="color:white;cursor:pointer" class="hub">QUAY</div>
         </div>
         <button id="spin">QUAY NGAY</button><small id="status"></small>
         <details>
@@ -144,6 +144,9 @@
         <button id="close">ĐÓNG</button>
     </dialog>
     <script>
+	document.querySelector("#hubSpin").onclick = () => {
+    document.querySelector("#spin").click();
+};
         const prizes = [
                 "Vali",
                 "Áo thun",
