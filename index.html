@@ -8,7 +8,7 @@
         }
         body {
             margin: 0;
-            background: #FCAF17;
+            background-image: url("background.png");
             color: #142b49;
             font: 16px system-ui;
             text-align: center;
@@ -122,23 +122,21 @@
         #prize { overflow-wrap: anywhere; max-width: 32ch; }
         </style>
     <main>
-        <div style="font-size:13px;font-weight:700;letter-spacing:1px">DEMO THIẾT KẾ • KHÔNG LIÊN KẾT YODY</div>
-        <div>✦ CHƯƠNG TRÌNH QUÀ TẶNG ✦</div>
+        <div style="">✦ CHƯƠNG TRÌNH QUÀ TẶNG ✦</div>
         <h1>VÒNG QUAY MAY MẮN</h1>
         <p>Thử vận may và khám phá phần thưởng dành cho bạn!</p>
         <div class="wheel">
             <div class="pointer"></div>
             <canvas id="wheel" width="800" height="800"></canvas>
-            <div class="hub">QUÀ</div>
+            <div style="color:white" class="hub">QUÀ</div>
         </div>
         <button id="spin">QUAY NGAY</button><small id="status"></small>
         <details>
-            <summary>Thể lệ chương trình thử nghiệm</summary>
+            <summary>Thể lệ chương trình</summary>
             <p>
-                Mỗi trình duyệt có một lượt quay. Bản mô phỏng: mọi lượt quay đều cho kết quả Voucher 100K + 1 phần quà lưu niệm. Không có giá trị đổi quà.
+                Mỗi khách hàng có một lượt quay, chúc khách hàng may mắn ạ 
             </p>
         </details>
-        <footer>Bản demo độc lập • Không phải chương trình chính thức của YODY • Không có giá trị đổi quà</footer>
     </main>
     <dialog id="result">
         <h2 id="heading"></h2>
